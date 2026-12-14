@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>إلك 🤍</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #1a121e 0%, #0a070c 100%);
+            color: #f4eef8;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            padding: 20px;
+        }
+
+        .screen {
+            width: 100%;
+            max-width: 420px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .fade-out {
+            opacity: 0;
+            transform: scale(0.96);
+        }
+
+        /* 1. شريط السحب */
+        .intro-sub {
+            color: #bfaecb;
+            font-size: 1rem;
+            margin-bottom: 32px;
+            letter-spacing: 0.3px;
+        }
+
+        .slider-track {
+            width: 100%;
+            max-width: 320px;
+            height: 64px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 50px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.4);
+            direction: ltr;
+        }
+
+        .slider-text {
+            color: #cfc4d8;
+            font-size: 0.95rem;
+            pointer-events: none;
+            transition: opacity 0.2s;
+            padding-left: 35px;
+        }
+
+        .slider-thumb {
+            width: 54px;
+            height: 54px;
+            background: linear-gradient(135deg, #d36a83, #8a243e);
+            border-radius: 50%;
+            position: absolute;
+            left: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: grab;
+            box-shadow: 0 4px 15px rgba(211, 106, 131, 0.45);
+            touch-action: none;
+        }
+
+        .slider-thumb:active {
+            cursor: grabbing;
+        }
+
+        .slider-thumb svg {
+            width: 22px;
+            height: 22px;
+            fill: #fff;
+        }
+
+        /* 2. شاشة البوكيه 3D وزر Play */
+        #canvas-container {
+            width: 100%;
+            max-width: 340px;
+            height: 380px;
+            position: relative;
+            margin-bottom: 12px;
+            cursor: grab;
+        }
+
+        #canvas-container:active {
+            cursor: grabbing;
+        }
+
+        .controls-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: 8px;
+        }
+
+        .play-btn {
+            background: linear-gradient(135deg, #d36a83, #8a243e);
+            color: #fff;
+            border: none;
+            padding: 13px 28px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 6px 20px rgba(211, 106, 131, 0.35);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .play-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(211, 106, 131, 0.5);
+        }
+
+        .next-btn {
+            background: rgba(255, 255, 255, 0.08);
+            color: #e8dfef;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 13px 22px;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .next-btn:hover {
+            background: rgba(255, 255, 255, 0.14);
+        }
+
+        .hint-text {
+            font-size: 0.82rem;
+            color: #9c8ca6;
+            margin-top: 12px;
+        }
+
+        /* 3. شاشة الورقة / الرسالة */
+        .paper-card {
+            background: #17111c;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 30px 24px;
+            width: 100%;
+            text-align: right;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            position: relative;
+            max-height: 75vh;
+            overflow-y: auto;
+        }
+
+        .paper-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 24px;
+            left: 24px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #d36a83, transparent);
+        }
+
+        .paper-title {
+            color: #e5829a;
+            font-size: 1.15rem;
+            margin-bottom: 18px;
+            font-weight: 600;
+        }
+
+        .paper-body {
+            color: #ded6e3;
+            font-size: 1rem;
+            line-height: 1.85;
+            white-space: pre-line;
+            user-select: text;
+        }
+
+        .back-btn {
+            margin-top: 20px;
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #bfaecb;
+            padding: 9px 22px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .paper-card::-webkit-scrollbar {
+            width: 5px;
+        }
+        .paper-card::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- المرحلة 1: شريط السحب -->
+    <div id="screen-slider" class="screen">
+        <p class="intro-sub">بدون مناسبة.. بس خطر ببالي أعملك هالشي</p>
+        <div class="slider-track" id="sliderTrack">
+            <span class="slider-text" id="sliderText">اسحبي قد ما بتحبيني  🤍</span>
+            <div class="slider-thumb" id="sliderThumb">
+                <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- المرحلة 2: البوكيه 3D وزر Play -->
+    <div id="screen-rose" class="screen hidden">
+        <div id="canvas-container"></div>
+
+        <div class="controls-row">
+            <button class="play-btn" id="playBtn" onclick="togglePlay()">
+                <span id="playIcon">▶</span>
+                <span id="playLabel">Play</span>
+            </button>
+            <button class="next-btn" onclick="goToLetter()">اقرأ الرسالة ←</button>
+        </div>
+        <p class="hint-text" id="roseHint">اضغط Play لتشغيل الأغنية والبوكيه يلف 360°</p>
+    </div>
+
+    <!-- المرحلة 3: الرسالة -->
+    <div id="screen-letter" class="screen hidden">
+        <div class="paper-card">
+            <div class="paper-title">كلام بسيط إلك 🤍</div>
+            <div class="paper-body"> في تاريخ معين أو مامناسبة، بس حبيت أذكرك قديش وجودك حلو بحياتي.
+
+اغلى انسانة بقلبي حنينتي انتي اكتر شخص غالي بحياتي انتي السبب اللي بخليني اصحى كل صبح مبتسم وانتي مصدر سعادتي شكرا انك دايما بتدعميني وبتشجعيني وبتواسيني وبتامني فيني
+ طيبتك و صبرك وحبك بيعنولي اكتر بكتير مما بتتخيلي انتي اعز صديق و توام روح  واحلى نعمة صارتلي بحياتي مستحيل اتخيل يوم من دون ضحكتك او صوتك او حبك بتقويني لما اكون ضعيف وبتهديني لما اكون مضغوط وبتسعديني اكتر من اي حدا بالعالم  بدي اضل دايما موجود جنبك مثل ما انتي دايما موجودة جنبي بدي امسك ايدك وادعم احلامك ونكبر سوا واقضي باقي عمري وانا بحبك انتي كل دنيتي وبتمنى اسعدك كل يوم مثل ما بتسعديني كل يوم 
+بحبك كثير حنونتي 
+
+بحب ضحكتك لانها دايما بتنور يومي بحب قديش انتي واثقة بحالك وما بتتغيري او بتمثلي بحب قديش انتي رهيبة وحلوة وطيبة بكل شي بحب انك دايما بتفضلي غيرك على حالك حتى لو كنتي موجوعة من جوا اهتمامك العميق بالناس اللي بتحبيهم ببين قد ايش انتي انسانة عظيمة بحب قوتك حتى لما الدنيا بتصعب علينا بحب ضحكتك وكيف عيونك بتلمع وكيف صوتك بيحسسني بالراحة والسلام بحب قلبك وصبرك ووفاءك وكيف بتخلي كل اللي حواليكي يحسوا انهم مهمين ومهتم فيهم بتلهميني كل يوم لاكون انسان احسن شكرا انك انتي متل ما انتي لا تنسي ابدا قد ايش انتي مميزة لانو بالنسبة ايلي انتي ما في منك تنين ورح اضل احب كل تفصيل صغير بيخليكي انتي
+
+ما رح اوقف احبك ابدا رح اضل احارب عشانك واختارك دايما. 🤍</div>
+        </div>
+        <button class="back-btn" onclick="backToRose()">رجوع للبوكيه</button>
+    </div>
+
+    <!-- ملف الصوت -->
+    <audio id="bgMusic" loop>
+        <source src="song.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- مكتبة Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        /* ================= منطق شريط السحب ================= */
+        const track = document.getElementById('sliderTrack');
+        const thumb = document.getElementById('sliderThumb');
+        const sliderText = document.getElementById('sliderText');
+
+        let isDragging = false;
+        let startX = 0;
+        let currentX = 0;
+
+        function startDrag(e) {
+            isDragging = true;
+            startX = (e.type.includes('mouse') ? e.clientX : e.touches[0].clientX) - currentX;
+            thumb.style.transition = 'none';
+        }
+
+        function onDrag(e) {
+            if (!isDragging) return;
+            const clientX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+            const maxMove = track.offsetWidth - thumb.offsetWidth - 10;
+            currentX = Math.max(0, Math.min(clientX - startX, maxMove));
+            thumb.style.transform = `translateX(${currentX}px)`;
+            sliderText.style.opacity = 1 - (currentX / maxMove);
+
+            if (currentX >= maxMove * 0.92) {
+                isDragging = false;
+                unlockRoseScreen();
+            }
+        }
+
+        function endDrag() {
+            if (!isDragging) return;
+            isDragging = false;
+            thumb.style.transition = 'transform 0.3s ease';
+            currentX = 0;
+            thumb.style.transform = 'translateX(0px)';
+            sliderText.style.opacity = 1;
+        }
+
+        thumb.addEventListener('mousedown', startDrag);
+        window.addEventListener('mousemove', onDrag);
+        window.addEventListener('mouseup', endDrag);
+
+        thumb.addEventListener('touchstart', startDrag, { passive: true });
+        window.addEventListener('touchmove', onDrag, { passive: true });
+        window.addEventListener('touchend', endDrag);
+
+        function unlockRoseScreen() {
+            const s1 = document.getElementById('screen-slider');
+            const s2 = document.getElementById('screen-rose');
+            s1.classList.add('fade-out');
+            setTimeout(() => {
+                s1.classList.add('hidden');
+                s2.classList.remove('hidden');
+                init3DBouquet();
+            }, 500);
+        }
+
+        /* ================= منطق البوكيه 3D ================= */
+        let scene, camera, renderer, bouquetGroup;
+        let isPlaying = false;
+        let bouquetInitialized = false;
+        let isRotatingManual = false;
+        let prevMouseX = 0;
+
+        function init3DBouquet() {
+            if (bouquetInitialized) return;
+            bouquetInitialized = true;
+
+            const container = document.getElementById('canvas-container');
+            scene = new THREE.Scene();
+
+            camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 100);
+            camera.position.set(0, 0.4, 5.2);
+            camera.lookAt(0, -0.1, 0);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            // إضاءة غنية ودافئة للورد والورق
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+            scene.add(ambientLight);
+
+            const keyLight = new THREE.DirectionalLight(0xffdbe3, 1.4);
+            keyLight.position.set(4, 6, 5);
+            scene.add(keyLight);
+
+            const rimLight = new THREE.DirectionalLight(0xbf95b2, 0.9);
+            rimLight.position.set(-4, 3, -4);
+            scene.add(rimLight);
+
+            bouquetGroup = new THREE.Group();
+
+            // 1. لفافة ورق الكرافت المخروطية
+            const paperMat = new THREE.MeshStandardMaterial({
+                color: 0xc49a6c,
+                roughness: 0.85,
+                metalness: 0.05,
+                side: THREE.DoubleSide
+            });
+
+            const coneGeom = new THREE.CylinderGeometry(1.25, 0.22, 2.6, 24, 1, true);
+            const paperCone = new THREE.Mesh(coneGeom, paperMat);
+            paperCone.position.y = -0.55;
+            bouquetGroup.add(paperCone);
+
+            // الجزء الخلفي الممتد لورق الكرافت
+            const backFlapGeom = new THREE.PlaneGeometry(2.3, 2.6);
+            const backFlap = new THREE.Mesh(backFlapGeom, paperMat);
+            backFlap.position.set(0, 0.7, -0.45);
+            backFlap.rotation.x = -0.15;
+            backFlap.rotation.z = Math.PI / 4;
+            bouquetGroup.add(backFlap);
+
+            // 2. ربطة الخيط / الفيونكة
+            const twineMat = new THREE.MeshStandardMaterial({ color: 0x8a6540, roughness: 0.9 });
+            const ringGeom = new THREE.TorusGeometry(0.24, 0.045, 8, 24);
+            const ribbonRing = new THREE.Mesh(ringGeom, twineMat);
+            ribbonRing.rotation.x = Math.PI / 2;
+            ribbonRing.position.set(0, -1.35, 0.02);
+            bouquetGroup.add(ribbonRing);
+
+            // فيونكة الخيط
+            const bowGeom = new THREE.TorusGeometry(0.14, 0.03, 8, 18, Math.PI * 1.5);
+            const bowL = new THREE.Mesh(bowGeom, twineMat);
+            bowL.position.set(-0.16, -1.35, 0.14);
+            bowL.rotation.z = -0.6;
+            bouquetGroup.add(bowL);
+
+            const bowR = new THREE.Mesh(bowGeom, twineMat);
+            bowR.position.set(0.16, -1.35, 0.14);
+            bowR.rotation.z = 0.6;
+            bouquetGroup.add(bowR);
+
+            // 3. الورود الوردية (موزعة كبوكيه كثيف)
+            const petalMat = new THREE.MeshStandardMaterial({
+                color: 0xe57e9b,
+                roughness: 0.45,
+                metalness: 0.05,
+                side: THREE.DoubleSide
+            });
+
+            const stemMat = new THREE.MeshStandardMaterial({ color: 0x2e5933, roughness: 0.75 });
+
+            function createSingleRose(scale = 1) {
+                const flower = new THREE.Group();
+                const petalCount = 20;
+                for (let i = 0; i < petalCount; i++) {
+                    const t = i / petalCount;
+                    const angle = i * 2.39996;
+                    const radius = 0.04 + t * 0.28;
+                    const geom = new THREE.SphereGeometry(0.16 + t * 0.12, 12, 10, 0, Math.PI * 0.85, 0, Math.PI * 0.65);
+                    const petal = new THREE.Mesh(geom, petalMat);
+                    petal.position.set(Math.cos(angle) * radius * 0.7, 0.32 - t * 0.18, Math.sin(angle) * radius * 0.7);
+                    petal.rotation.y = -angle + Math.PI / 2;
+                    petal.rotation.x = 0.2 + t * 0.7;
+                    petal.scale.set(0.9, 1.1, 0.6);
+                    flower.add(petal);
+                }
+                flower.scale.set(scale, scale, scale);
+                return flower;
+            }
+
+            // توزيع الورود في البوكيه
+            const rosePositions = [
+                { pos: [0, 0.65, 0.1], scale: 1.05 },    // سنتر
+                { pos: [-0.42, 0.62, 0.3], scale: 0.95 }, // يسار أمام
+                { pos: [0.42, 0.62, 0.3], scale: 0.95 },  // يمين أمام
+                { pos: [0, 0.45, 0.48], scale: 0.95 },    // أمام سنتر أسفل
+                { pos: [-0.35, 0.38, 0.45], scale: 0.88 },// يسار أسفل
+                { pos: [0.35, 0.38, 0.45], scale: 0.88 }, // يمين أسفل
+                { pos: [-0.52, 0.75, -0.05], scale: 0.9 },// يسار وسط
+                { pos: [0.52, 0.75, -0.05], scale: 0.9 }, // يمين وسط
+                { pos: [-0.22, 0.85, -0.15], scale: 0.85 },// خلف يسار
+                { pos: [0.22, 0.85, -0.15], scale: 0.85 }, // خلف يمين
+                { pos: [0, 0.95, -0.2], scale: 0.8 }       // قمة الخلف
+            ];
+
+            rosePositions.forEach(rp => {
+                const rose = createSingleRose(rp.scale);
+                rose.position.set(rp.pos[0], rp.pos[1], rp.pos[2]);
+                bouquetGroup.add(rose);
+            });
+
+            // 4. أوراق الشجر الخضراء حول البوكيه
+            const leafGeom = new THREE.SphereGeometry(0.18, 10, 8);
+            const leavesData = [
+                { p: [-0.75, 0.45, 0.35], r: [0.4, 0.2, 0.8], s: [1.3, 0.15, 0.7] },
+                { p: [0.75, 0.45, 0.35], r: [0.4, -0.2, -0.8], s: [1.3, 0.15, 0.7] },
+                { p: [-0.75, 0.75, 0.1], r: [0.1, 0.3, 0.6], s: [1.2, 0.15, 0.6] },
+                { p: [0.75, 0.75, 0.1], r: [0.1, -0.3, -0.6], s: [1.2, 0.15, 0.6] },
+                { p: [-0.15, 0.25, 0.52], r: [0.8, 0, 0.2], s: [1.0, 0.15, 0.55] },
+                { p: [0.15, 0.25, 0.52], r: [0.8, 0, -0.2], s: [1.0, 0.15, 0.55] },
+                { p: [-0.4, 0.95, -0.2], r: [-0.3, 0.4, 0.4], s: [1.2, 0.15, 0.6] },
+                { p: [0.4, 0.95, -0.2], r: [-0.3, -0.4, -0.4], s: [1.2, 0.15, 0.6] }
+            ];
+
+            leavesData.forEach(ld => {
+                const leaf = new THREE.Mesh(leafGeom, stemMat);
+                leaf.scale.set(ld.s[0], ld.s[1], ld.s[2]);
+                leaf.position.set(ld.p[0], ld.p[1], ld.p[2]);
+                leaf.rotation.set(ld.r[0], ld.r[1], ld.r[2]);
+                bouquetGroup.add(leaf);
+            });
+
+            // 5. قاعدة خشبية دائرية خفيفة في الأسفل
+            const baseMat = new THREE.MeshStandardMaterial({ color: 0x2b1e17, roughness: 0.8 });
+            const baseGeom = new THREE.CylinderGeometry(0.75, 0.78, 0.12, 24);
+            const base = new THREE.Mesh(baseGeom, baseMat);
+            base.position.y = -1.95;
+            bouquetGroup.add(base);
+
+            scene.add(bouquetGroup);
+
+            // إمكانية التدوير 360 بالماوس أو اللمس
+            container.addEventListener('mousedown', (e) => { isRotatingManual = true; prevMouseX = e.clientX; });
+            window.addEventListener('mousemove', (e) => {
+                if (!isRotatingManual) return;
+                bouquetGroup.rotation.y += (e.clientX - prevMouseX) * 0.012;
+                prevMouseX = e.clientX;
+            });
+            window.addEventListener('mouseup', () => { isRotatingManual = false; });
+
+            container.addEventListener('touchstart', (e) => { isRotatingManual = true; prevMouseX = e.touches[0].clientX; }, { passive: true });
+            window.addEventListener('touchmove', (e) => {
+                if (!isRotatingManual) return;
+                bouquetGroup.rotation.y += (e.touches[0].clientX - prevMouseX) * 0.015;
+                prevMouseX = e.touches[0].clientX;
+            }, { passive: true });
+            window.addEventListener('touchend', () => { isRotatingManual = false; });
+
+            animateBouquet();
+        }
+
+        function animateBouquet() {
+            requestAnimationFrame(animateBouquet);
+            if (bouquetGroup) {
+                if (isPlaying && !isRotatingManual) {
+                    bouquetGroup.rotation.y += 0.012;
+                    bouquetGroup.position.y = Math.sin(Date.now() * 0.0018) * 0.06;
+                }
+            }
+            if (renderer && scene && camera) {
+                renderer.render(scene, camera);
+            }
+        }
+
+        /* ================= التحكم بالأغنية والتنقل ================= */
+        function togglePlay() {
+            const audio = document.getElementById('bgMusic');
+            const playIcon = document.getElementById('playIcon');
+            const playLabel = document.getElementById('playLabel');
+            const hint = document.getElementById('roseHint');
+
+            if (!isPlaying) {
+                audio.play().catch(() => {});
+                isPlaying = true;
+                playIcon.textContent = '❚❚';
+                playLabel.textContent = 'Pause';
+                hint.textContent = 'تقدر تلف البوكيه 360° بإصبعك كمان';
+            } else {
+                audio.pause();
+                isPlaying = false;
+                playIcon.textContent = '▶';
+                playLabel.textContent = 'Play';
+            }
+        }
+
+        function goToLetter() {
+            document.getElementById('screen-rose').classList.add('hidden');
+            document.getElementById('screen-letter').classList.remove('hidden');
+        }
+
+        function backToRose() {
+            document.getElementById('screen-letter').classList.add('hidden');
+            document.getElementById('screen-rose').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
